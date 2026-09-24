@@ -30,6 +30,18 @@ var Ecosystem = []config.Server{
 		},
 	},
 	{
+		Name:          "roughtime.alastyr.com",
+		Version:       "IETF-Roughtime",
+		PublicKeyType: "ed25519",
+		PublicKey:     []byte{255, 96, 37, 231, 211, 229, 193, 68, 201, 29, 171, 63, 85, 47, 133, 55, 160, 97, 59, 216, 159, 203, 252, 8, 142, 129, 246, 19, 59, 248, 87, 188},
+		Addresses: []config.ServerAddress{
+			{
+				Protocol: "udp",
+				Address:  "roughtime.alastyr.com:2002",
+			},
+		},
+	},
+	{
 		Name:          "roughtime.se",
 		Version:       "IETF-Roughtime",
 		PublicKeyType: "ed25519",
