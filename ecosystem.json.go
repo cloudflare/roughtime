@@ -42,6 +42,18 @@ var Ecosystem = []config.Server{
 		},
 	},
 	{
+		Name:          "time.corvaglianetworks.com",
+		Version:       "IETF-Roughtime",
+		PublicKeyType: "ed25519",
+		PublicKey:     []byte{108, 137, 85, 170, 127, 114, 41, 59, 200, 192, 15, 54, 134, 207, 187, 13, 153, 27, 246, 113, 61, 230, 225, 20, 72, 160, 21, 216, 135, 160, 105, 190},
+		Addresses: []config.ServerAddress{
+			{
+				Protocol: "udp",
+				Address:  "time.corvaglianetworks.com:2002",
+			},
+		},
+	},
+	{
 		Name:          "time.txryan.com",
 		Version:       "IETF-Roughtime",
 		PublicKeyType: "ed25519",
