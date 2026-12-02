@@ -37,6 +37,18 @@
       ]
     },
     {
+      "name": "time.corvaglianetworks.com",
+      "version": "IETF-Roughtime",
+      "publicKeyType": "ed25519",
+      "publicKey": "bIlVqn9yKTvIwA82hs+7DZkb9nE95uEUSKAV2Iegab4=",
+      "addresses": [
+        {
+          "protocol": "udp",
+          "address": "time.corvaglianetworks.com:2002"
+        }
+      ]
+    },
+    {
       "name": "time.txryan.com",
       "version": "IETF-Roughtime",
       "publicKeyType": "ed25519",

@@ -65,6 +65,19 @@ on the server's web site, and as a DNS TXT record:
 dig TXT roughtime.se
 ```
 
+## time.corvaglianetworks.com
+
+[time.corvaglianetworks.com](https://time.corvaglianetworks.com) is a stratum 2
+server, anycast from 18 sites worldwide. Each site synchronizes to stratum 1
+sources local to its region, such as national time labs, that do not smear leap
+seconds. It supports Google-Roughtime, IETF Roughtime drafts 01–19 and RFC
+10049. No uptime guarantee is offered. The public key is published on the
+[website](https://time.corvaglianetworks.com) and as a DNS TXT record:
+
+```
+dig TXT time.corvaglianetworks.com +short
+```
+
 ## time.txryan.com
 
 [time.txryan.com](https://time.txryan.com) is a stratum 2 server, synchronized
