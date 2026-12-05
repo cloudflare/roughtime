@@ -48,7 +48,7 @@
         }
       ]
     },
-   {
+    {
       "name": "roughtime.se",
       "version": "IETF-Roughtime",
       "publicKeyType": "ed25519",
