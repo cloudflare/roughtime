@@ -48,6 +48,29 @@ and the DNS `TXT` record of `roughtime.int08h.com`:
 ```
 $ dig -t txt roughtime.int08h.com
 ```
+## roughtime.gnpk.zip
+
+[roughtime.gnpk.zip](https://gnpk.zip) is a public Roughtime server operated by
+Gavin Phratsachack, a hobby network operator. The server runs on a VPS in
+Dusseldorf, Germany (AS218248, Servperso), with IPv4 and IPv6.
+
+Clock synchronisation: the system clock is disciplined by chrony from 10
+NTS-authenticated NTP sources (sectime.org and the NTP Pool). There is no
+GNSS receiver or atomic clock, and the clock is not synced from other
+Roughtime servers.
+
+Code: [tannerryan/roughtime](https://github.com/tannerryan/roughtime)
+v1.28.4, open source, Go. It runs as a dedicated `roughtime` user under
+systemd, with automatic restart.
+
+Version: RFC 10049 Roughtime on UDP/TCP port 5319, and IETF Roughtime drafts
+(flex) on UDP/TCP port 2002.
+
+Uptime: no uptime or accuracy guarantee is offered. This is a best-effort
+hobby service, with no high-availability setup.
+
+Available at `roughtime.gnpk.zip:2002`. The public key is published as a DNS
+TXT record for `roughtime.gnpk.zip`:
 
 ## roughtime.se
 

@@ -24,7 +24,19 @@
         }
       ]
     },
-   {
+    {
+      "name": "roughtime.gnpk.zip",
+      "version": "IETF-Roughtime",
+      "publicKeyType": "ed25519",
+      "publicKey": "nfvS0Ds8q3bSIgwDmnNn+xPUj68K5W4upHuJIJ/QrSM=",
+      "addresses": [
+       {
+          "protocol": "udp",
+          "address": "roughtime.gnpk.zip:2002"
+        }
+      ]
+    },
+    {
       "name": "roughtime.se",
       "version": "IETF-Roughtime",
       "publicKeyType": "ed25519",
