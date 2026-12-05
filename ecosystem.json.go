@@ -30,6 +30,18 @@ var Ecosystem = []config.Server{
 		},
 	},
 	{
+		Name:          "roughtime.gnpk.zip",
+		Version:       "IETF-Roughtime",
+		PublicKeyType: "ed25519",
+		PublicKey:     []byte{157, 251, 210, 208, 59, 60, 171, 118, 210, 34, 12, 3, 154, 115, 103, 251, 19, 212, 143, 175, 10, 229, 110, 46, 164, 123, 137, 32, 159, 208, 173, 35},
+		Addresses: []config.ServerAddress{
+			{
+				Protocol: "udp",
+				Address:  "roughtime.gnpk.zip:2002",
+			},
+		},
+	},
+	{
 		Name:          "roughtime.se",
 		Version:       "IETF-Roughtime",
 		PublicKeyType: "ed25519",
