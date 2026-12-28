@@ -382,18 +382,18 @@ func (chain *Chain) Verify(prev *Roughtime) (bool, error) {
 			return false, err
 		}
 
-		nonce := make([]byte, len(link.Roughtime.Blind))
-		protocol.CalculateChainNonce(nonce, prevReply, link.Roughtime.Blind)
-		m, r, err := protocol.VerifyReply(versionPreference, link.Roughtime.Resp, link.Server.PublicKey, nonce)
+		nonce := make([]byte, len(link.Blind))
+		protocol.CalculateChainNonce(nonce, prevReply, link.Blind)
+		m, r, err := protocol.VerifyReply(versionPreference, link.Resp, link.Server.PublicKey, nonce)
 		if err != nil {
 			return false, err
 		}
 
-		if m != link.Roughtime.Midpoint || r != link.Roughtime.Radius {
+		if m != link.Midpoint || r != link.Radius {
 			return false, errors.New("timestamp mismatch")
 		}
 
-		prevReply = link.Roughtime.Resp
+		prevReply = link.Resp
 	}
 	return true, nil
 }

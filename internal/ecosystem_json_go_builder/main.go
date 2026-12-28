@@ -20,6 +20,7 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"log"
 	"os"
@@ -42,39 +43,38 @@ func main() {
 		fmt.Printf("skipped %v servers", skipped)
 	}
 
-	file, err := os.Create(outputGoFile)
-	if err != nil {
-		panic(err)
-	}
-	defer file.Close()
-
-	fmt.Fprint(file, filePrefix)
+	var file bytes.Buffer
+	file.WriteString(filePrefix)
 	for _, server := range servers {
-		fmt.Fprintf(file, "\t{\n")
-		fmt.Fprintf(file, "\t\tName:          \"%v\",\n", server.Name)
-		fmt.Fprintf(file, "\t\tVersion:       \"%v\",\n", server.Version)
-		fmt.Fprintf(file, "\t\tPublicKeyType: \"%v\",\n", server.PublicKeyType)
+		fmt.Fprintf(&file, "\t{\n")
+		fmt.Fprintf(&file, "\t\tName:          \"%v\",\n", server.Name)
+		fmt.Fprintf(&file, "\t\tVersion:       \"%v\",\n", server.Version)
+		fmt.Fprintf(&file, "\t\tPublicKeyType: \"%v\",\n", server.PublicKeyType)
 
-		fmt.Fprint(file, "\t\tPublicKey:     []byte{")
+		file.WriteString("\t\tPublicKey:     []byte{")
 		for i, b := range server.PublicKey {
-			fmt.Fprint(file, b)
+			fmt.Fprint(&file, b)
 			if i < len(server.PublicKey)-1 {
-				fmt.Fprint(file, ", ")
+				file.WriteString(", ")
 			}
 		}
-		fmt.Fprintln(file, "},")
+		file.WriteString("},\n")
 
-		fmt.Fprintln(file, "\t\tAddresses: []config.ServerAddress{")
+		file.WriteString("\t\tAddresses: []config.ServerAddress{\n")
 		for _, address := range server.Addresses {
-			fmt.Fprintln(file, "\t\t\t{")
-			fmt.Fprintf(file, "\t\t\t\tProtocol: \"%v\",\n", address.Protocol)
-			fmt.Fprintf(file, "\t\t\t\tAddress:  \"%v\",\n", address.Address)
-			fmt.Fprintln(file, "\t\t\t},")
+			file.WriteString("\t\t\t{\n")
+			fmt.Fprintf(&file, "\t\t\t\tProtocol: \"%v\",\n", address.Protocol)
+			fmt.Fprintf(&file, "\t\t\t\tAddress:  \"%v\",\n", address.Address)
+			file.WriteString("\t\t\t},\n")
 		}
-		fmt.Fprintln(file, "\t\t},")
-		fmt.Fprintln(file, "\t},")
+		file.WriteString("\t\t},\n")
+		file.WriteString("\t},\n")
 	}
-	fmt.Fprintln(file, "}")
+	file.WriteString("}\n")
+
+	if err := os.WriteFile(outputGoFile, file.Bytes(), 0644); err != nil {
+		panic(err)
+	}
 }
 
 const (

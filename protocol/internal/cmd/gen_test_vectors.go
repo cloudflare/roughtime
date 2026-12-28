@@ -152,7 +152,9 @@ func main() {
 			if _, err = f.Write(testVecBytes); err != nil {
 				panic(err)
 			}
-			f.Close()
+			if err = f.Close(); err != nil {
+				panic(err)
+			}
 		}
 	}
 }
