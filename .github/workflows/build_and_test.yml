@@ -92,7 +92,6 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v4
       - name: Run golangci-lint
-        uses: golangci/golangci-lint-action@v6.1.1
+        uses: golangci/golangci-lint-action@v10.0.0
         with:
-          version: v1.62.0
-          install-mode: goinstall
+          version: v2.15.0
