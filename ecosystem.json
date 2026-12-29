@@ -56,7 +56,7 @@
       "addresses": [
         {
           "protocol": "udp",
-          "address": "roughtime.se:2002"
+          "address": "roughtime.se:5319"
         }
       ]
     },
