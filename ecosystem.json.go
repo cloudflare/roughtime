@@ -61,7 +61,7 @@ var Ecosystem = []config.Server{
 		Addresses: []config.ServerAddress{
 			{
 				Protocol: "udp",
-				Address:  "roughtime.se:2002",
+				Address:  "roughtime.se:5319",
 			},
 		},
 	},
