@@ -377,7 +377,7 @@ func (chain *Chain) Verify(prev *Roughtime) (bool, error) {
 		prevReply = prev.Resp
 	}
 	for link := chain; link != nil; link = link.Next {
-		versionPreference, err := getVersionPreferenceForServer(chain.Server)
+		versionPreference, err := getVersionPreferenceForServer(link.Server)
 		if err != nil {
 			return false, err
 		}
