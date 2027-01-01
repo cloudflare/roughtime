@@ -152,6 +152,9 @@ func Decode(bytes []byte) (map[uint32][]byte, error) {
 	numTags := uint64(binary.LittleEndian.Uint32(bytes))
 
 	if numTags == 0 {
+		if len(bytes) != 4 {
+			return nil, errDecode("message has trailing bytes")
+		}
 		return make(map[uint32][]byte), nil
 	}
 

@@ -79,6 +79,15 @@ func TestEncodeDecode(t *testing.T) {
 	}
 }
 
+func TestDecodeZeroTagsTrailingBytes(t *testing.T) {
+	if _, err := Decode([]byte{0, 0, 0, 0}); err != nil {
+		t.Fatalf("empty message: %v", err)
+	}
+	if _, err := Decode([]byte{0, 0, 0, 0, 0xde, 0xad, 0xbe, 0xef}); err == nil {
+		t.Fatal("zero-tag message with trailing bytes was accepted")
+	}
+}
+
 func TestRequestSize(t *testing.T) {
 	rootPublicKey := make([]byte, 32)
 	for _, ver := range allVersions {
