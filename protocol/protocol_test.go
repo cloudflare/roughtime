@@ -24,6 +24,7 @@ import (
 	"bytes"
 	"crypto/ed25519"
 	"crypto/rand"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -288,6 +289,100 @@ func TestRoundtrip(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestVerifyReplyStrictChecks(t *testing.T) {
+	cert, rootPublicKey := createServerIdentity(t)
+
+	// withIndexBits sets the given bits of the reply's INDX tag.
+	withIndexBits := func(t *testing.T, versionIETF bool, reply []byte, bits uint32) []byte {
+		unframed, _, err := decodeFramed(reply)
+		if err != nil {
+			t.Fatal(err)
+		}
+		msg, err := Decode(unframed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		index, err := getUint32(msg, tagINDX, "index")
+		if err != nil {
+			t.Fatal(err)
+		}
+		msg[tagINDX] = binary.LittleEndian.AppendUint32(nil, index|bits)
+		encoded, err := Encode(msg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return encodeFramed(versionIETF, encoded)
+	}
+
+	for _, ver := range allVersions {
+		versionIETF := ver != VersionGoogle
+
+		for _, tc := range []struct {
+			numRequests int
+			pathLen     int
+		}{
+			{1, 0},
+			{3, 2},
+			{8, 3},
+		} {
+			t.Run(fmt.Sprintf("%s/%d", ver, tc.numRequests), func(t *testing.T) {
+				requests := make([]Request, 0, tc.numRequests)
+				for i := 0; i < tc.numRequests; i++ {
+					_, _, request, err := CreateRequest([]Version{ver}, rand.Reader, nil, rootPublicKey)
+					if err != nil {
+						t.Fatal(err)
+					}
+
+					req, err := ParseRequest(request)
+					if err != nil {
+						t.Fatal(err)
+					}
+					requests = append(requests, *req)
+				}
+
+				replies, err := CreateReplies(ver, requests, testMidpoint, testRadius, cert)
+				if err != nil {
+					t.Fatal(err)
+				}
+
+				for i, reply := range replies {
+					// Swap the framing: strip it for IETF-Roughtime, add it for
+					// Google-Roughtime.
+					wrongFraming := encodeFramed(true, reply)
+					if versionIETF {
+						if wrongFraming, _, err = decodeFramed(reply); err != nil {
+							t.Fatal(err)
+						}
+					}
+
+					for _, check := range []struct {
+						name      string
+						reply     []byte
+						publicKey []byte
+						ok        bool
+					}{
+						{"unmodified", reply, rootPublicKey, true},
+						{"re-encoded", withIndexBits(t, versionIETF, reply, 0), rootPublicKey, true},
+						{"lowest unused index bit", withIndexBits(t, versionIETF, reply, 1<<tc.pathLen), rootPublicKey, false},
+						{"highest index bit", withIndexBits(t, versionIETF, reply, 1<<31), rootPublicKey, false},
+						{"wrong framing", wrongFraming, rootPublicKey, false},
+						{"missing key", reply, nil, false},
+						{"short key", reply, rootPublicKey[:ed25519.PublicKeySize-1], false},
+						{"long key", reply, append(rootPublicKey[:ed25519.PublicKeySize:ed25519.PublicKeySize], 0), false},
+					} {
+						_, _, err := VerifyReply([]Version{ver}, check.reply, check.publicKey, requests[i].Nonce)
+						if check.ok && err != nil {
+							t.Errorf("reply #%d: %s: %s", i, check.name, err)
+						} else if !check.ok && err == nil {
+							t.Errorf("reply #%d: %s: expected failure", i, check.name)
+						}
+					}
+				}
+			})
+		}
 	}
 }
 

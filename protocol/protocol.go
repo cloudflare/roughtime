@@ -819,9 +819,18 @@ func VerifyReply(versionPreference []Version, replyBytes, publicKey []byte, nonc
 	}
 	nonceSize := nonceSize(versionIETF)
 
-	unframedReply, _, err := decodeFramed(replyBytes)
+	// ed25519.Verify panics if the public key has the wrong length.
+	if len(publicKey) != ed25519.PublicKeySize {
+		return midp, radi, errors.New("protocol: incorrect length for root public key")
+	}
+
+	unframedReply, framed, err := decodeFramed(replyBytes)
 	if err != nil {
 		return midp, radi, err
+	}
+	// IETF-Roughtime replies are always framed; Google-Roughtime replies never are.
+	if framed != versionIETF {
+		return midp, radi, errors.New("protocol: reply framing doesn't match the advertised version")
 	}
 
 	reply, err := Decode(unframedReply)
@@ -974,6 +983,12 @@ func VerifyReply(versionPreference []Version, replyBytes, publicKey []byte, nonc
 
 		index >>= 1
 		path = path[nonceSize:]
+	}
+
+	// Each path element consumes one bit of the index. The remaining bits must
+	// be zero (draft-ietf-ntp-roughtime-11, Section 6.3.1).
+	if index != 0 {
+		return midp, radi, errors.New("protocol: index is too large for path")
 	}
 
 	if !bytes.Equal(hash[:nonceSize], root) {
